@@ -1,9 +1,9 @@
-
 name: Build Archipelago Mobile APK
 
 on:
   push:
-    branches: [ "main" ]
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
@@ -21,6 +21,11 @@ jobs:
         run: |
           unzip -o ArchipelagoMobile-project.zip -d extracted
           cp -R extracted/ArchipelagoMobile/. .
+
+      - name: Add Kotlin Compose compiler plugin
+        run: |
+          sed -i '/id("org.jetbrains.kotlin.android") version/a\    id("org.jetbrains.kotlin.plugin.compose") version "2.0.21" apply false' build.gradle.kts
+          sed -i '/id("org.jetbrains.kotlin.android")/a\    id("org.jetbrains.kotlin.plugin.compose")' app/build.gradle.kts
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -41,4 +46,3 @@ jobs:
         with:
           name: ArchipelagoMobile-APK
           path: app/build/outputs/apk/debug/app-debug.apk
-          
